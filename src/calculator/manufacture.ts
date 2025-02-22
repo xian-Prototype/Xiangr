@@ -14,7 +14,7 @@ export class ManufactureCalculator extends Calculator {
   }
 
   get available(): boolean {
-    if (!getActionDetailOf(`/actions/${this.action}/${this.key}`)) {
+    if (!this.actionItem) {
       return false
     }
     for (const ingredient of this.ingredientList) {
