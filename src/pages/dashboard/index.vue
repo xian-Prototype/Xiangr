@@ -20,8 +20,8 @@ import { ElMessageBox, type FormInstance, type Sort } from "element-plus"
 import { cloneDeep } from "lodash-es"
 import ActionConfig from "./components/ActionConfig.vue"
 import ActionDetail from "./components/ActionDetail.vue"
-import ActionPrice from "./components/ActionPrice.vue"
 
+import ActionPrice from "./components/ActionPrice.vue"
 import SinglePrice from "./components/SinglePrice.vue"
 
 // #region 查
@@ -209,6 +209,16 @@ function deletePrice(row: StoragePriceItem) {
     ElMessage.error(e.message)
   }
 }
+
+const router = useRouter()
+function onSecret() {
+  useGameStore().setSecret(ldSearchData.value.name)
+  if (useGameStore().checkSecret()) {
+    useGameStore().clearJungleCache()
+    useGameStore().fetchMarketDataLevel()
+    router.push({ path: "/jungle" })
+  }
+}
 const { t } = useI18n()
 </script>
 
@@ -237,7 +247,7 @@ const { t } = useI18n()
                 {{ t('利润排行') }}
               </div>
               <el-form-item prop="name" :label="t('物品')">
-                <el-input style="width:100px" v-model="ldSearchData.name" :placeholder="t('请输入')" clearable @input="handleSearchLD" />
+                <el-input style="width:100px" v-model="ldSearchData.name" :placeholder="t('请输入')" clearable @input="handleSearchLD" @keyup.esc="onSecret" />
               </el-form-item>
               <el-form-item prop="phone" :label="t('动作')">
                 <el-select v-model="ldSearchData.project" :placeholder="t('请选择')" style="width:100px" clearable @change="handleSearchLD">

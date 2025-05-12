@@ -46,7 +46,7 @@ function calcEnhanceProfit() {
         for (let catalystRank = 0; catalystRank <= 2; catalystRank++) {
           const enhancer = new EnhanceCalculator({ enhanceLevel, protectLevel, hrid: item.hrid })
           // 预筛选，把不可能盈利的去掉
-          if (item.itemLevel > 1 || !enhancer.available) {
+          if (item.itemLevel > 1 || !enhancer.profitable) {
             continue
           }
 
