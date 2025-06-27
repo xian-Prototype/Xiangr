@@ -67,7 +67,8 @@ watch([
   () => paginationDataLD.pageSize,
   () => useGameStore().marketData,
   () => usePlayerStore().config,
-  () => usePlayerStore().actionConfigActivated
+  () => usePlayerStore().actionConfigActivated,
+  () => useGameStore().useBid
 ], getLeaderboardData, { immediate: true })
 
 // 监听分页参数的变化
@@ -163,6 +164,11 @@ const { t } = useI18n()
       </div>
       <div>
         <ActionConfig />
+      </div>
+      <div v-if="useGameStore().checkSecret()">
+        <el-checkbox v-model="useGameStore().useBid" @input="useGameStore().setUseBid">
+          {{ t('右价买') }}
+        </el-checkbox>
       </div>
     </div>
     <el-row :gutter="20" class="row">
