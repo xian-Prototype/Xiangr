@@ -206,7 +206,7 @@ const onPriceStatusChange = usePriceStatus("jungle-price-status")
 
               <el-table-column :label="t('损耗 / h')" align="center">
                 <template #default="{ row }">
-                  {{ row.calculator.result.cost4MatPHFormat }}
+                  {{ row.result.cost4EnhancePHFormat }}
                 </template>
               </el-table-column>
               <el-table-column align="center" min-width="120">
