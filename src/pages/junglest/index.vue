@@ -159,7 +159,7 @@ const onPriceStatusChange = usePriceStatus("junglest-price-status")
               <el-table-column prop="result.name" :label="t('物品')">
                 <template #default="{ row }">
                   {{ row.result.name }}
-                  {{ row.originLevel ? `+${row.originLevel}` : '' }}
+                  <!-- {{ row.originLevel ? `+${row.originLevel}` : '' }} -->
                 </template>
               </el-table-column>
               <el-table-column min-width="70">
@@ -172,8 +172,8 @@ const onPriceStatusChange = usePriceStatus("junglest-price-status")
                   </div>
                 </template>
               </el-table-column>
-              <el-table-column prop="project" :label="t('动作')" />
-              <el-table-column prop="realEscapeLevel" :label="t('逃逸等级')" />
+              <el-table-column prop="project" :label="t('动作')" min-width="100" />
+              <el-table-column prop="realEscapeLevel" :label="t('逃逸')" min-width="60" />
               <!-- <el-table-column :label="t('利润 / 天')" align="center" min-width="120">
                 <template #default="{ row }">
                   <span :class="row.hasManualPrice ? 'manual' : ''">
@@ -298,31 +298,6 @@ const onPriceStatusChange = usePriceStatus("junglest-price-status")
                   {{ row.result.targetRateFormat }}
                 </template>
               </el-table-column>
-              <!-- <el-table-column :label="t('时效')" align="center">
-                <template #header>
-                  <div style="display: flex; justify-content: center; align-items: center; gap: 5px">
-                    <div>{{ t('时效') }}</div>
-                    <el-tooltip placement="top" effect="light">
-                      <template #content>
-                        {{ t('收单市场时间距离现在多久') }}
-                      </template>
-                      <el-icon>
-                        <Warning />
-                      </el-icon>
-                    </el-tooltip>
-                  </div>
-                </template>
-                <template #default="{ row }">
-                  <el-tooltip placement="top" effect="light">
-                    <template #content>
-                      {{ t('市场时间') }}: {{ new Date(row.productListWithPrice[0].marketTime * 1000).toLocaleString() }}
-                    </template>
-                    <span>
-                      {{ Format.number((new Date().getTime() - row.productListWithPrice[0].marketTime * 1000) / (1000 * 60 * 60), 2) }}h
-                    </span>
-                  </el-tooltip>
-                </template>
-              </el-table-column> -->
               <el-table-column prop="result.expPHFormat" :label="t('经验 / h')" />
               <el-table-column :label="t('详情')" align="center">
                 <template #default="{ row }">
