@@ -16,15 +16,26 @@ const loading = ref(false)
 const error = ref("")
 const points = ref<HistoryPoint[]>([])
 
-/** 仅展示当前有行情的物品，按名称排序 */
+/** 把 /items/advanced_beacon 转成可读名称，用于游戏数据尚未收录的新物品 */
+function prettyHrid(hrid: string) {
+  const slug = hrid.split("/").filter(Boolean).pop() || hrid
+  const text = slug.replace(/_/g, " ")
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** 仅展示当前有行情的物品，按名称排序；未收录的物品排在最后 */
 const itemOptions = computed(() => {
   const market = gameStore.marketData?.marketData || {}
   return Object.keys(market)
     .map((key) => {
       const detail = getItemDetailOf(key)
-      return { value: key, label: detail ? t(detail.name) : key }
+      return detail
+        ? { value: key, label: t(detail.name), known: true }
+        : { value: key, label: `${prettyHrid(key)}${t("（未收录）")}`, known: false }
     })
-    .sort((a, b) => a.label.localeCompare(b.label, "zh-CN"))
+    .sort((a, b) => a.known === b.known
+      ? a.label.localeCompare(b.label, "zh-CN")
+      : (a.known ? -1 : 1))
 })
 
 const levelOptions = computed(() => {
