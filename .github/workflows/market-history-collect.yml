@@ -1,9 +1,9 @@
 name: Market History Collect
 
-# 每小时整点后第 6 分钟抓取一次行情快照，写入 data 分支的 history/hourly
+# 每小时第 23 分钟抓取一次行情快照（避开整点高峰，减少 GitHub 调度丢弃），写入 data 分支的 history/hourly
 on:
   schedule:
-    - cron: "6 * * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
