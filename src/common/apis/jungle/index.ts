@@ -5,13 +5,13 @@ import { getStorageCalculatorItem } from "@/calculator/utils"
 import { WorkflowCalculator } from "@/calculator/workflow"
 import { getEquipmentTypeOf } from "@/common/utils/game"
 
-import locales, { getTrans } from "@/locales"
+import { showCalcSuccessMessage } from "@/common/utils/message"
+import { getTrans } from "@/locales"
 import { useGameStoreOutside } from "@/pinia/stores/game"
 import { getGameDataApi } from "../game"
 import { getUsedPriceOf } from "../price"
 import { handlePage, handlePush, handleSearch, handleSort } from "../utils"
 
-const { t } = locales.global
 /** 查 */
 export async function getDataApi(params: any, cacheKey: string = "jungle") {
   let profitList: WorkflowCalculator[] = []
@@ -26,7 +26,7 @@ export async function getDataApi(params: any, cacheKey: string = "jungle") {
       console.error(e)
     }
     useGameStoreOutside().setJungleCache(profitList, cacheKey)
-    ElMessage.success(t("计算完成，耗时{0}秒", [(Date.now() - startTime) / 1000]))
+    showCalcSuccessMessage(startTime)
   }
 
   profitList = profitList.filter(item => params.maxLevel ? item.calculator.enhanceLevel <= params.maxLevel : true)

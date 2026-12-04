@@ -1,0 +1,258 @@
+<script setup lang="ts">
+import type { HistoryPoint } from "@/common/apis/history"
+import { getItemDetailOf } from "@/common/apis/game"
+import { getItemHistory, isHistoryEnabled } from "@/common/apis/history"
+import { useGameStore } from "@/pinia/stores/game"
+import PriceChart from "./PriceChart.vue"
+
+const { t } = useI18n()
+const gameStore = useGameStore()
+
+const enabled = isHistoryEnabled()
+const hrid = ref("")
+const level = ref("0")
+const days = ref(7)
+const loading = ref(false)
+const error = ref("")
+const points = ref<HistoryPoint[]>([])
+
+/** 仅展示当前有行情的物品，按名称排序 */
+const itemOptions = computed(() => {
+  const market = gameStore.marketData?.marketData || {}
+  return Object.keys(market)
+    .map((key) => {
+      const detail = getItemDetailOf(key)
+      return { value: key, label: detail ? t(detail.name) : key }
+    })
+    .sort((a, b) => a.label.localeCompare(b.label, "zh-CN"))
+})
+
+const levelOptions = computed(() => {
+  const levels = new Set<string>()
+  points.value.forEach(point => Object.keys(point.levels).forEach(key => levels.add(key)))
+  return [...levels].sort((a, b) => Number(a) - Number(b))
+})
+
+const chartPoints = computed(() =>
+  points.value
+    .map((point) => {
+      const price = point.levels[level.value]
+      return { t: point.t, ask: price?.[0] ?? -1, bid: price?.[1] ?? -1 }
+    })
+    .filter(point => point.ask > 0 || point.bid > 0)
+)
+
+const summary = computed(() => {
+  const asks = chartPoints.value.map(point => point.ask).filter(value => value > 0)
+  const bids = chartPoints.value.map(point => point.bid).filter(value => value > 0)
+  const latest = chartPoints.value.at(-1)
+  const first = chartPoints.value[0]
+  return {
+    ask: latest?.ask && latest.ask > 0 ? latest.ask : undefined,
+    bid: latest?.bid && latest.bid > 0 ? latest.bid : undefined,
+    high: asks.length ? Math.max(...asks) : undefined,
+    low: asks.length ? Math.min(...asks) : undefined,
+    change: first?.ask && latest?.ask && first.ask > 0 && latest.ask > 0
+      ? (latest.ask - first.ask) / first.ask
+      : undefined,
+    count: bids.length
+  }
+})
+
+async function loadHistory() {
+  if (!hrid.value) {
+    return
+  }
+  loading.value = true
+  error.value = ""
+  try {
+    const history = await getItemHistory(hrid.value, days.value)
+    points.value = history.points
+    if (!levelOptions.value.includes(level.value)) {
+      level.value = levelOptions.value[0] ?? "0"
+    }
+    if (history.points.length === 0) {
+      error.value = t("暂无该物品的历史数据")
+    }
+  } catch (e) {
+    points.value = []
+    error.value = t("历史数据加载失败")
+    console.error(e)
+  } finally {
+    loading.value = false
+  }
+}
+
+watch(hrid, loadHistory)
+watch(days, () => {
+  points.value = []
+  loadHistory()
+})
+
+onMounted(() => {
+  // 默认选中第一个物品，避免空白页
+  hrid.value = itemOptions.value[0]?.value || ""
+})
+
+function formatMoney(value?: number) {
+  return value === undefined ? "—" : `¥${formatPrice(value)}`
+}
+
+function formatPrice(value: number) {
+  if (value >= 1_000_000) {
+    return `${(value / 1_000_000).toFixed(2)}M`
+  }
+  if (value >= 1_000) {
+    return `${(value / 1_000).toFixed(2)}K`
+  }
+  return `${Math.round(value)}`
+}
+
+function formatChange(value?: number) {
+  if (value === undefined) {
+    return "—"
+  }
+  return `${value >= 0 ? "+" : ""}${(value * 100).toFixed(2)}%`
+}
+</script>
+
+<template>
+  <div class="pricetrend-page">
+    <el-card v-if="enabled" shadow="never">
+      <div class="toolbar">
+        <div class="field">
+          <span class="label">{{ t("物品") }}</span>
+          <el-select v-model="hrid" filterable :placeholder="t('选择物品')" class="item-select">
+            <el-option v-for="item in itemOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </div>
+        <div class="field">
+          <span class="label">{{ t("等级") }}</span>
+          <el-select v-model="level" class="level-select">
+            <el-option v-for="item in levelOptions" :key="item" :label="`+${item}`" :value="item" />
+          </el-select>
+        </div>
+        <div class="field">
+          <span class="label">{{ t("时间范围") }}</span>
+          <el-radio-group v-model="days">
+            <el-radio-button :value="7">
+              {{ t("近 7 天") }}
+            </el-radio-button>
+            <el-radio-button :value="30">
+              {{ t("近 30 天") }}
+            </el-radio-button>
+          </el-radio-group>
+        </div>
+      </div>
+
+      <div v-loading="loading" class="chart-area">
+        <el-alert
+          v-if="error"
+          :title="error"
+          type="info"
+          :closable="false"
+          show-icon
+          class="alert"
+        />
+        <PriceChart
+          v-else-if="chartPoints.length > 1"
+          :points="chartPoints"
+          :ask-label="t('左价')"
+          :bid-label="t('右价')"
+        />
+        <el-empty v-else-if="!loading" :description="t('暂无该物品的历史数据')" />
+      </div>
+
+      <div v-if="chartPoints.length > 0" class="summary">
+        <span>{{ t("左价") }}：{{ formatMoney(summary.ask) }}</span>
+        <span>{{ t("右价") }}：{{ formatMoney(summary.bid) }}</span>
+        <span>{{ t("区间最高") }}：{{ formatMoney(summary.high) }}</span>
+        <span>{{ t("区间最低") }}：{{ formatMoney(summary.low) }}</span>
+        <span>
+          {{ t("区间变化") }}：
+          <em :class="Number(summary.change) >= 0 ? 'up' : 'down'">{{ formatChange(summary.change) }}</em>
+        </span>
+        <span class="muted">{{ t("共 {0} 个数据点", [summary.count]) }}</span>
+      </div>
+    </el-card>
+
+    <el-card v-else shadow="never">
+      <el-empty :description="t('尚未配置历史数据源')">
+        <div class="hint">
+          {{ t("请在 .env.public 中设置 VITE_HISTORY_BASE_URL，指向数据分支的 history 目录。") }}
+        </div>
+      </el-empty>
+    </el-card>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.pricetrend-page {
+  padding: 16px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 12px;
+
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .label {
+    color: var(--el-text-color-secondary);
+    font-size: 13px;
+  }
+}
+
+.item-select {
+  width: 240px;
+}
+
+.level-select {
+  width: 96px;
+}
+
+.chart-area {
+  min-height: 380px;
+}
+
+.alert {
+  margin-bottom: 12px;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+
+  .up {
+    color: #67c23a;
+    font-style: normal;
+  }
+
+  .down {
+    color: #f56c6c;
+    font-style: normal;
+  }
+
+  .muted {
+    color: var(--el-text-color-secondary);
+  }
+}
+
+.hint {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  max-width: 420px;
+  line-height: 1.7;
+}
+</style>

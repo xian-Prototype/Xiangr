@@ -1,12 +1,11 @@
 import { EnhanceCalculator } from "@/calculator/enhance"
-import locales from "@/locales"
+import { showCalcSuccessMessage } from "@/common/utils/message"
 
 import { useGameStoreOutside } from "@/pinia/stores/game"
 import { getGameDataApi } from "../game"
 import { getUsedPriceOf } from "../price"
 import { handlePage, handlePush, handleSearch, handleSort } from "../utils"
 
-const { t } = locales.global
 /** 查 */
 export async function getDataApi(params: any) {
   let profitList: EnhanceCalculator[] = []
@@ -21,7 +20,7 @@ export async function getDataApi(params: any) {
       console.error(e)
     }
     useGameStoreOutside().setJunglestCache(profitList)
-    ElMessage.success(t("计算完成，耗时{0}秒", [(Date.now() - startTime) / 1000]))
+    showCalcSuccessMessage(startTime)
   }
 
   profitList = profitList.filter(item => params.maxLevel ? item.enhanceLevel <= params.maxLevel : true)

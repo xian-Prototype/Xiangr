@@ -7,6 +7,7 @@ import { CoinifyCalculator, DecomposeCalculator, TransmuteCalculator } from "@/c
 import { ManufactureCalculator } from "@/calculator/manufacture"
 import { getStorageCalculatorItem } from "@/calculator/utils"
 import { WorkflowCalculator } from "@/calculator/workflow"
+import { showCalcSuccessMessage } from "@/common/utils/message"
 import locales, { getTrans } from "@/locales"
 import { useGameStoreOutside } from "@/pinia/stores/game"
 import { getGameDataApi } from "../game"
@@ -28,7 +29,7 @@ export async function getLeaderboardDataApi(params: Leaderboard.RequestData) {
     }
 
     useGameStoreOutside().setManualchemyCache(profitList)
-    ElMessage.success(t("计算完成，耗时{0}秒", [(Date.now() - startTime) / 1000]))
+    showCalcSuccessMessage(startTime)
   }
   return handlePage(handleSort(handleSearch(profitList, params), params), params)
 }

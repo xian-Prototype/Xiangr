@@ -7,6 +7,7 @@ import { GatherCalculator } from "@/calculator/gather"
 import { ManufactureCalculator } from "@/calculator/manufacture"
 import { getStorageCalculatorItem } from "@/calculator/utils"
 import { WorkflowCalculator } from "@/calculator/workflow"
+import { showCalcSuccessMessage } from "@/common/utils/message"
 import locales, { getTrans } from "@/locales"
 import { type StorageCalculatorItem, useFavoriteStoreOutside } from "@/pinia/stores/favorite"
 import { useGameStoreOutside } from "@/pinia/stores/game"
@@ -30,7 +31,7 @@ export async function getLeaderboardDataApi(params: Leaderboard.RequestData) {
     }
 
     useGameStoreOutside().setLeaderBoardCache(profitList)
-    ElMessage.success(t("计算完成，耗时{0}秒", [(Date.now() - startTime) / 1000]))
+    showCalcSuccessMessage(startTime)
   }
   profitList.forEach(item => item.favorite = useFavoriteStoreOutside().hasFavorite(item))
   profitList = profitList.filter(item => item.actionLevel >= (params.actionLevel || 0))

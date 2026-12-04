@@ -21,7 +21,7 @@ export interface AnnouncementConfig {
 }
 
 export const announcementConfig: AnnouncementConfig = {
-  enabled: true,
+  enabled: false,
   id: "open-source-2026",
   message: {
     title: "开源公告",

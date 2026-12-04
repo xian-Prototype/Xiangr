@@ -1,18 +1,23 @@
 <script lang="ts" setup>
-import { useAppStore } from "@/pinia/stores/app"
-import { useSettingsStore } from "@/pinia/stores/settings"
-import Globalization from "@@/components/Globalization/index.vue"
 import Screenfull from "@@/components/Screenfull/index.vue"
 import ThemeSwitch from "@@/components/ThemeSwitch/index.vue"
 import { useDevice } from "@@/composables/useDevice"
 import { useLayoutMode } from "@@/composables/useLayoutMode"
-import { Breadcrumb, Hamburger, Sidebar } from "../index"
+import { Setting } from "@element-plus/icons-vue"
+import { useAppStore } from "@/pinia/stores/app"
+import { useSettingsStore } from "@/pinia/stores/settings"
+import { Breadcrumb, Hamburger, Settings, Sidebar } from "../index"
 
 const { isMobile } = useDevice()
 const { isTop } = useLayoutMode()
 const appStore = useAppStore()
 const settingsStore = useSettingsStore()
 const { showThemeSwitch, showScreenfull } = storeToRefs(settingsStore)
+
+const { t } = useI18n()
+
+/** 设置抽屉显示状态 */
+const settingsVisible = ref(false)
 
 /** 切换侧边栏 */
 function toggleSidebar() {
@@ -32,11 +37,18 @@ function toggleSidebar() {
     <Sidebar v-if="isTop && !isMobile" class="sidebar" />
     <div class="right-menu">
       <!-- <SearchMenu v-if="showSearchMenu" class="right-menu-item" /> -->
-      <Globalization />
+      <el-tooltip effect="dark" :content="t('设置')" placement="bottom">
+        <el-icon class="right-menu-item" :size="20" @click="settingsVisible = true">
+          <Setting />
+        </el-icon>
+      </el-tooltip>
       <Screenfull v-if="showScreenfull" class="right-menu-item" />
       <ThemeSwitch v-if="showThemeSwitch" class="right-menu-item" />
       <!-- <Notify v-if="showNotify" class="right-menu-item" /> -->
     </div>
+    <el-drawer v-model="settingsVisible" size="300px" :with-header="false">
+      <Settings />
+    </el-drawer>
   </div>
 </template>
 
@@ -81,12 +93,11 @@ function toggleSidebar() {
     height: 100%;
     display: flex;
     align-items: center;
+    gap: 20px;
     &-item {
-      margin: 0 10px;
+      display: flex;
+      align-items: center;
       cursor: pointer;
-      &:last-child {
-        margin-left: 20px;
-      }
     }
     .user {
       display: flex;

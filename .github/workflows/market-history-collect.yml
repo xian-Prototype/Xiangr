@@ -1,0 +1,52 @@
+name: Market History Collect
+
+# 每小时第 6 分钟抓取一次行情快照，写入 data 分支的 history/hourly
+on:
+  schedule:
+    - cron: "6 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-history-data
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 切到 data 分支后工作区会被清空，脚本先备份到临时目录
+      - name: Backup collector script
+        run: cp -r scripts/history "$RUNNER_TEMP/history-scripts"
+
+      - name: Switch to data branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin data > /dev/null 2>&1; then
+            git fetch --depth=1 origin data
+            git checkout -B data FETCH_HEAD
+          else
+            git checkout --orphan data
+            git rm -rf . --quiet
+          fi
+
+      - name: Collect snapshot
+        run: node "$RUNNER_TEMP/history-scripts/collect-hourly.mjs"
+
+      - name: Commit and push
+        run: |
+          git add -A history
+          if git diff --cached --quiet; then
+            echo "行情未更新，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore: market history $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin data

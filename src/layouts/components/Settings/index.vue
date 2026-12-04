@@ -1,23 +1,15 @@
 <script lang="ts" setup>
-import { useSettingsStore } from "@/pinia/stores/settings"
-import { useLayoutMode } from "@@/composables/useLayoutMode"
 import { removeLayoutsConfig } from "@@/utils/cache/local-storage"
 import { Refresh } from "@element-plus/icons-vue"
+import { useSettingsStore } from "@/pinia/stores/settings"
 import SelectLayoutMode from "./SelectLayoutMode.vue"
-
-const { isLeft } = useLayoutMode()
 
 const settingsStore = useSettingsStore()
 
 // 使用 storeToRefs 将提取的属性保持其响应性
 const {
-  showTagsView,
-  showLogo,
-  fixedHeader,
-  showFooter,
   showThemeSwitch,
   showScreenfull,
-  cacheTagsView,
   showWatermark,
   showGreyMode,
   showColorWeakness
@@ -26,24 +18,12 @@ const {
 const { t } = useI18n()
 /** 定义 switch 设置项 */
 const switchSettings = {
-  [t("显示标签栏")]: showTagsView,
-  [t("显示 Logo")]: showLogo,
-  [t("固定 Header")]: fixedHeader,
-  [t("显示页脚")]: showFooter,
-  // [t("显示消息通知")]: showNotify,
   [t("显示切换主题按钮")]: showThemeSwitch,
   [t("显示全屏按钮")]: showScreenfull,
-  // [t("显示搜索按钮")]: showSearchMenu,
-  [t("是否缓存标签栏")]: cacheTagsView,
   [t("开启系统水印")]: showWatermark,
   [t("显示灰色模式")]: showGreyMode,
   [t("显示色弱模式")]: showColorWeakness
 }
-
-// 非左侧模式时，Header 都是 fixed 布局
-watchEffect(() => {
-  !isLeft.value && (fixedHeader.value = true)
-})
 
 /** 重置项目配置 */
 function resetLayoutsConfig() {
@@ -60,7 +40,7 @@ function resetLayoutsConfig() {
     <h4>{{ t('功能配置') }}</h4>
     <div v-for="(settingValue, settingName, index) in switchSettings" :key="index" class="setting-item">
       <span class="setting-name">{{ settingName }}</span>
-      <el-switch v-model="settingValue.value" :disabled="!isLeft && settingName === '固定 Header'" />
+      <el-switch v-model="settingValue.value" />
     </div>
     <el-button type="danger" :icon="Refresh" @click="resetLayoutsConfig">
       {{ t('重置') }}

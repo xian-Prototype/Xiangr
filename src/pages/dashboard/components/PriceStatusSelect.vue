@@ -9,10 +9,13 @@ function onChange() {
   useGameStore().savePriceStatus()
   emit("change")
 }
+
+/** 买价/卖价选择显示开关，暂时隐藏，需要时改回 true */
+const SHOW_PRICE_STATUS = false
 </script>
 
 <template>
-  <template v-if="useGameStore().checkSecret()">
+  <template v-if="SHOW_PRICE_STATUS && useGameStore().checkSecret()">
     <div class="flex items-center">
       <div class="m-2">
         {{ t('买价') }}

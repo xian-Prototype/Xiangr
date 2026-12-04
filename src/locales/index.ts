@@ -8,7 +8,8 @@ const storageKey = "lang-storage-key"
 const defaultLang: Lang = "zhCn"
 
 export function getLang(): Lang {
-  return (localStorage.getItem(storageKey) as Lang) ?? defaultLang
+  // 目前仅维护简体中文，忽略浏览器中残留的历史语言设置
+  return defaultLang
 }
 
 export function setLang(value: string) {

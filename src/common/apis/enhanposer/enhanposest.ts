@@ -2,14 +2,14 @@ import { DecomposeCalculator } from "@/calculator/alchemy"
 import { EnhanceCalculator } from "@/calculator/enhance"
 import { getStorageCalculatorItem } from "@/calculator/utils"
 import { WorkflowCalculator } from "@/calculator/workflow"
-import locales, { getTrans } from "@/locales"
+import { showCalcSuccessMessage } from "@/common/utils/message"
+import { getTrans } from "@/locales"
 import { useGameStoreOutside } from "@/pinia/stores/game"
 import { getGameDataApi } from "../game"
 
 import { getUsedPriceOf } from "../price"
 import { handlePage, handlePush, handleSearch, handleSort } from "../utils"
 
-const { t } = locales.global
 /** 查 */
 export async function getEnhanposestDataApi(params: any) {
   let profitList: WorkflowCalculator[] = []
@@ -24,7 +24,7 @@ export async function getEnhanposestDataApi(params: any) {
       console.error(e)
     }
     useGameStoreOutside().setJungleCache(profitList, "enhanposest")
-    ElMessage.success(t("计算完成，耗时{0}秒", [(Date.now() - startTime) / 1000]))
+    showCalcSuccessMessage(startTime)
   }
 
   profitList = profitList.filter(item => params.maxLevel ? (item.calculator as DecomposeCalculator).enhanceLevel <= params.maxLevel : true)

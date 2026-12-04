@@ -1,15 +1,12 @@
 <script lang="ts" setup>
-import { useAppStore } from "@/pinia/stores/app"
-import { useSettingsStore } from "@/pinia/stores/settings"
 import { useDevice } from "@@/composables/useDevice"
 import { useLayoutMode } from "@@/composables/useLayoutMode"
-import { AppMain, NavigationBar, Sidebar, TagsView } from "../components"
+import { useAppStore } from "@/pinia/stores/app"
+import { AppMain, NavigationBar, Sidebar } from "../components"
 
 const { isMobile } = useDevice()
 const { isLeft } = useLayoutMode()
 const appStore = useAppStore()
-const settingsStore = useSettingsStore()
-const { showTagsView, fixedHeader } = storeToRefs(settingsStore)
 
 /** 定义计算属性 layoutClasses，用于控制布局的类名 */
 const layoutClasses = computed(() => {
@@ -35,13 +32,10 @@ function handleClickOutside() {
     <!-- 左侧边栏 -->
     <Sidebar class="sidebar-container" />
     <!-- 主容器 -->
-    <div :class="{ hasTagsView: showTagsView }" class="main-container">
-      <!-- 头部导航栏和标签栏 -->
-      <div :class="{ 'fixed-header': fixedHeader }" class="layout-header">
+    <div class="main-container">
+      <div class="fixed-header layout-header">
         <NavigationBar />
-        <TagsView v-show="showTagsView" />
       </div>
-      <!-- 页面主体内容 -->
       <AppMain class="app-main" />
     </div>
   </div>
@@ -114,15 +108,6 @@ $transition-time: 0.35s;
   padding-top: var(--v3-navigationbar-height);
   height: 100vh;
   overflow: auto;
-}
-
-.hasTagsView {
-  .app-main {
-    min-height: calc(100vh - var(--v3-header-height));
-  }
-  .fixed-header + .app-main {
-    padding-top: var(--v3-header-height);
-  }
 }
 
 .hideSidebar {

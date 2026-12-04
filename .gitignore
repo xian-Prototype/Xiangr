@@ -4,6 +4,9 @@ node_modules
 .eslintcache
 vite.config.*.timestamp*
 
+# 本地生成的市场历史快照（正式数据保存在 data 分支）
+history
+
 # MacOS
 .DS_Store
 

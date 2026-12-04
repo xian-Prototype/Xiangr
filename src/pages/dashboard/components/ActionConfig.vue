@@ -17,6 +17,8 @@ defineProps<{
   communityBuffs?: CommunityBuff[]
 }>()
 const playerStore = usePlayerStore()
+/** 顶部预设切换栏显示开关，暂时隐藏，需要时改回 true */
+const SHOW_PRESET_BAR = false
 const visible = ref(false)
 const actionList = ref<ActionConfigItem[]>([])
 const specialList = ref<PlayerEquipmentItem[]>([])
@@ -217,7 +219,7 @@ function onExport() {
     </li>
   </ul>
   <div class="flex items-center">
-    <div class="flex items-center  p-1 pl-2 pr-2" style="border:1px solid var(--el-border-color);border-radius: 4px;">
+    <div v-if="SHOW_PRESET_BAR" class="flex items-center  p-1 pl-2 pr-2" style="border:1px solid var(--el-border-color);border-radius: 4px;">
       <div>{{ t('预设') }}:</div>
       <!-- 长按打开右键菜单 -->
       <el-button

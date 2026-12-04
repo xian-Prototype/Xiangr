@@ -1,0 +1,55 @@
+name: Market History Build
+
+# 每天北京时间 00:20 把过去 30 天的小时快照聚合成按物品的序列
+on:
+  schedule:
+    - cron: "20 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-history-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Backup builder script
+        run: cp -r scripts/history "$RUNNER_TEMP/history-scripts"
+
+      - name: Switch to data branch
+        id: switch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin data > /dev/null 2>&1; then
+            git fetch --depth=1 origin data
+            git checkout -B data FETCH_HEAD
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "data 分支尚不存在，先等待采集任务创建"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build item series
+        if: steps.switch.outputs.ready == 'true'
+        run: node "$RUNNER_TEMP/history-scripts/build-items.mjs"
+
+      - name: Commit and push
+        if: steps.switch.outputs.ready == 'true'
+        run: |
+          git add -A history
+          if git diff --cached --quiet; then
+            echo "聚合结果无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore: rebuild market history items $(date -u +%Y-%m-%d)"
+          git push origin data

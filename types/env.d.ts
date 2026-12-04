@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_ROUTER_HISTORY: "hash" | "html5"
   readonly VITE_PUBLIC_PATH: string
   readonly VITE_BUILD_MODE: "public" | "private"
+  /** 市场历史数据地址，指向数据分支的 history 目录，留空则关闭价格走势功能 */
+  readonly VITE_HISTORY_BASE_URL: string
 }
 
 interface ImportMeta {

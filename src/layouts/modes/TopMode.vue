@@ -1,23 +1,18 @@
 <script lang="ts" setup>
-import { useSettingsStore } from "@/pinia/stores/settings"
-import { AppMain, Logo, NavigationBar, TagsView } from "../components"
-
-const settingsStore = useSettingsStore()
-const { showTagsView, showLogo } = storeToRefs(settingsStore)
+import { AppMain, Logo, NavigationBar } from "../components"
 </script>
 
 <template>
   <div class="app-wrapper">
-    <!-- 头部导航栏和标签栏 -->
+    <!-- 头部导航栏 -->
     <div class="fixed-header layout-header">
       <div class="content">
-        <Logo v-if="showLogo" :collapse="false" class="logo" />
+        <Logo :collapse="false" class="logo" />
         <NavigationBar class="navigation-bar" />
       </div>
-      <TagsView v-show="showTagsView" />
     </div>
     <!-- 主容器 -->
-    <div :class="{ hasTagsView: showTagsView }" class="main-container">
+    <div class="main-container">
       <!-- 页面主体内容 -->
       <AppMain class="app-main" />
     </div>
@@ -64,11 +59,5 @@ $transition-time: 0.35s;
   padding-top: var(--v3-navigationbar-height);
   height: 100vh;
   overflow: auto;
-}
-
-.hasTagsView {
-  .app-main {
-    padding-top: var(--v3-header-height);
-  }
 }
 </style>
