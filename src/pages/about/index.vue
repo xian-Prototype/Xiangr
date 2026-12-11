@@ -24,7 +24,7 @@ const email = "ajeb91wgm@mozmail.com"
       MIT License © 2025
       <a href="https://github.com/luyh7/milkonomy" target="_blank" rel="noopener noreferrer">luyh7</a>
       © 2026
-      <a href="https://github.com/xian-Prototype/MilkyPrice/" target="_blank" rel="noopener noreferrer">Xiangr</a>
+      <a href="https://github.com/xian-Prototype/Xiangr/" target="_blank" rel="noopener noreferrer">Xiangr</a>
     </p>
   </div>
 </template>
