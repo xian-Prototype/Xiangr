@@ -16,6 +16,10 @@ export default {
   "深蓝": "Mazarine",
   "布局配置": "Layout Config",
   "功能配置": "Function Config",
+  "菜单排序": "Menu Order",
+  "上移": "Move Up",
+  "下移": "Move Down",
+  "恢复默认顺序": "Restore Default Order",
   "重置": "Reset",
 
   "显示标签栏": "Show Tags View",
@@ -89,7 +93,6 @@ export default {
   "从{0}保护": "Protect from Lv.{0}",
   "强化平均耗时": "Enhance Average Time",
   "强化平均次数": "Enhance Average Actions",
-  "#强化纪念": "In memory of my lost +8 Rippling Trident. - luyh7",
 
   // 强化计算
   "强化计算": "Enhance Calculator",
@@ -234,7 +237,6 @@ export default {
   "#逃逸损耗提示": " The rate of loss caused when the equipment level drops to the escape level upon enhancement failure.",
 
   "打野工具": "Jungle ",
-  "打野爽！": "Jungle is Fun!",
   "强化": "Enhance",
   "售价": "Selling Price",
   "物品等级": "Item Level",
@@ -324,5 +326,29 @@ export default {
   "天": "d",
   "时": "h",
   "分": "m",
-  "秒": "s"
+  "秒": "s",
+
+  // Price trend
+  "设置": "Settings",
+  "数据更新于：{0}": "Data updated at: {0}",
+  "价格走势": "Price Trend",
+  "选择物品": "Select Item",
+  "等级": "Level",
+  "时间范围": "Time Range",
+  "时区": "Time Zone",
+  "近 7 天": "Last 7 days",
+  "近 30 天": "Last 30 days",
+  "区间最高": "Period High",
+  "区间最低": "Period Low",
+  "区间变化": "Period Change",
+  "共 {0} 个数据点": "{0} data points in total",
+  "尚未配置历史数据源": "History data source is not configured",
+  "请在 .env.public 中设置 VITE_HISTORY_BASE_URL，指向数据分支的 history 目录。": "Set VITE_HISTORY_BASE_URL in .env.public to point to the history directory of the data branch.",
+  "历史数据加载失败": "Failed to load history data",
+  "暂无该物品的历史数据": "No history data for this item yet",
+  "（未收录）": " (not listed)",
+  "关于": "About",
+  "有更好的翻译？": "Know a better translation?",
+  "有更好的建议？": "Have a better suggestion?",
+  "请联系我：": "Please contact me:"
 }

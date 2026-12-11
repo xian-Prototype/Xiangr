@@ -1,9 +1,11 @@
 <script lang="ts" setup>
+import type { RouteRecordRaw } from "vue-router"
 import { useDevice } from "@@/composables/useDevice"
 import { useLayoutMode } from "@@/composables/useLayoutMode"
 import { getCssVar } from "@@/utils/css"
 import { useAppStore } from "@/pinia/stores/app"
 import { usePermissionStore } from "@/pinia/stores/permission"
+import { useSettingsStore } from "@/pinia/stores/settings"
 import { Logo } from "../index"
 import Item from "./Item.vue"
 
@@ -16,11 +18,45 @@ const { isLeft, isTop } = useLayoutMode()
 const route = useRoute()
 const appStore = useAppStore()
 const permissionStore = usePermissionStore()
+const { menuOrder } = storeToRefs(useSettingsStore())
 
 const activeMenu = computed(() => route.meta.activeMenu || route.path)
 
-// 过滤路由：隐藏 hidden 的路由
-const noHiddenRoutes = computed(() => permissionStore.routes.filter(item => !item.meta?.hidden))
+/** 取菜单实际展示的子路由（单子节点会被拍平成自身） */
+function visibleChildOf(item: RouteRecordRaw) {
+  return item.children?.find(child => !child.meta?.hidden)
+}
+
+/** 路由在菜单里用于排序的名称 */
+function menuNameOf(item: RouteRecordRaw) {
+  return (visibleChildOf(item)?.name ?? item.name ?? "").toString()
+}
+
+/** 未加入自定义排序时，回退到 meta.sort */
+function menuSortOf(item: RouteRecordRaw) {
+  return item.meta?.sort ?? visibleChildOf(item)?.meta?.sort ?? 0
+}
+
+// 过滤路由：隐藏 hidden 的路由，先按设置里的菜单顺序、再按 meta.sort 排序
+const noHiddenRoutes = computed(() => {
+  const order = menuOrder.value || []
+  return permissionStore.routes
+    .filter(item => !item.meta?.hidden)
+    .sort((a, b) => {
+      const indexA = order.indexOf(menuNameOf(a))
+      const indexB = order.indexOf(menuNameOf(b))
+      if (indexA !== indexB) {
+        if (indexA === -1) {
+          return 1
+        }
+        if (indexB === -1) {
+          return -1
+        }
+        return indexA - indexB
+      }
+      return menuSortOf(a) - menuSortOf(b)
+    })
+})
 
 const isCollapse = computed(() => !appStore.sidebar.opened)
 const isLogo = computed(() => isLeft.value)

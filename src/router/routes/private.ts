@@ -22,7 +22,8 @@ export const privateRoutes: RouteRecordRaw[] = [
         meta: {
           title: t("超级强化计算"),
           elIcon: "MagicStick",
-          affix: false
+          affix: false,
+          sort: 70
         }
       }
     ]
@@ -33,7 +34,8 @@ export const privateRoutes: RouteRecordRaw[] = [
     redirect: "/jungle",
     meta: {
       title: t("打野工具"),
-      elIcon: "Compass"
+      elIcon: "Compass",
+      sort: 40
     },
     children: [
       {
@@ -109,7 +111,8 @@ export const privateRoutes: RouteRecordRaw[] = [
         name: "Manualchemy",
         meta: {
           title: t("制作炼金"),
-          svgIcon: "dashboard"
+          svgIcon: "dashboard",
+          sort: 30
         }
       }
     ]
@@ -118,6 +121,9 @@ export const privateRoutes: RouteRecordRaw[] = [
     path: "/",
     component: Layouts,
     redirect: "/enhanposer",
+    meta: {
+      sort: 80
+    },
     children: [
       {
         path: "enhanposest",
@@ -126,7 +132,29 @@ export const privateRoutes: RouteRecordRaw[] = [
         meta: {
           title: t("超级强化分解"),
           affix: false,
-          svgIcon: "dashboard"
+          svgIcon: "dashboard",
+          sort: 80
+        }
+      }
+    ]
+  },
+  {
+    path: "/",
+    component: Layouts,
+    redirect: "/about",
+    meta: {
+      sort: 90
+    },
+    children: [
+      {
+        path: "about",
+        component: () => import("@/pages/about/index.vue"),
+        name: "About",
+        meta: {
+          title: t("关于"),
+          affix: false,
+          elIcon: "InfoFilled",
+          sort: 90
         }
       }
     ]

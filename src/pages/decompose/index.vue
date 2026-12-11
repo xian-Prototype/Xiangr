@@ -114,10 +114,6 @@ const { t } = useI18n()
       <div>
         <ActionConfig :actions="['alchemy']" :equipments="['hands', 'neck', 'earrings', 'ring', 'pouch']" />
       </div>
-
-      <div>
-        {{ t('分解爽！') }}
-      </div>
     </div>
     <el-row :gutter="20" class="row">
       <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="16">

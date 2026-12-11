@@ -19,7 +19,22 @@ export interface LayoutsConfig {
   showGreyMode: boolean
   /** 是否显示色弱模式 */
   showColorWeakness: boolean
+  /** 菜单排序，存放路由 name */
+  menuOrder: string[]
 }
+
+/** 默认菜单排序 */
+export const DEFAULT_MENU_ORDER = [
+  "Dashboard",
+  "PriceTrend",
+  "Manualchemy",
+  "Jungle",
+  "Enhancer",
+  "Enhanposer",
+  "Enhancest",
+  "Enhanposest",
+  "About"
+]
 
 /** 默认配置 */
 const DEFAULT_CONFIG: LayoutsConfig = {
@@ -30,7 +45,8 @@ const DEFAULT_CONFIG: LayoutsConfig = {
   showSearchMenu: false,
   showWatermark: false,
   showGreyMode: false,
-  showColorWeakness: false
+  showColorWeakness: false,
+  menuOrder: DEFAULT_MENU_ORDER
 }
 
 /** 项目配置 */

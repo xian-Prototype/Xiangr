@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import Globalization from "@@/components/Globalization/index.vue"
 import Screenfull from "@@/components/Screenfull/index.vue"
 import ThemeSwitch from "@@/components/ThemeSwitch/index.vue"
 import { useDevice } from "@@/composables/useDevice"
@@ -37,6 +38,7 @@ function toggleSidebar() {
     <Sidebar v-if="isTop && !isMobile" class="sidebar" />
     <div class="right-menu">
       <!-- <SearchMenu v-if="showSearchMenu" class="right-menu-item" /> -->
+      <Globalization class="right-menu-item" />
       <el-tooltip effect="dark" :content="t('设置')" placement="bottom">
         <el-icon class="right-menu-item" :size="20" @click="settingsVisible = true">
           <Setting />

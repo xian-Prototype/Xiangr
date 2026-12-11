@@ -2,6 +2,7 @@
 import { removeLayoutsConfig } from "@@/utils/cache/local-storage"
 import { Refresh } from "@element-plus/icons-vue"
 import { useSettingsStore } from "@/pinia/stores/settings"
+import MenuOrder from "./MenuOrder.vue"
 import SelectLayoutMode from "./SelectLayoutMode.vue"
 
 const settingsStore = useSettingsStore()
@@ -42,6 +43,9 @@ function resetLayoutsConfig() {
       <span class="setting-name">{{ settingName }}</span>
       <el-switch v-model="settingValue.value" />
     </div>
+    <el-divider />
+    <h4>{{ t('菜单排序') }}</h4>
+    <MenuOrder />
     <el-button type="danger" :icon="Refresh" @click="resetLayoutsConfig">
       {{ t('重置') }}
     </el-button>
@@ -49,8 +53,6 @@ function resetLayoutsConfig() {
 </template>
 
 <style lang="scss" scoped>
-@import "@@/assets/styles/mixins.scss";
-
 .setting-container {
   padding: 20px;
   .setting-item {
@@ -60,8 +62,16 @@ function resetLayoutsConfig() {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     .setting-name {
-      @extend %ellipsis;
+      // 文案较长时换行显示，避免被截断
+      flex: 1;
+      min-width: 0;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .el-switch {
+      flex-shrink: 0;
     }
   }
   .el-button {

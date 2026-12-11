@@ -2,10 +2,11 @@
 import type { HistoryPoint } from "@/common/apis/history"
 import { getItemDetailOf } from "@/common/apis/game"
 import { getItemHistory, isHistoryEnabled } from "@/common/apis/history"
+import { useMemory } from "@/common/composables/useMemory"
 import { useGameStore } from "@/pinia/stores/game"
 import PriceChart from "./PriceChart.vue"
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const gameStore = useGameStore()
 
 const enabled = isHistoryEnabled()
@@ -15,6 +16,55 @@ const days = ref(7)
 const loading = ref(false)
 const error = ref("")
 const points = ref<HistoryPoint[]>([])
+
+/** 可选时区 */
+const TIME_ZONES = [
+  { value: "Pacific/Auckland", label: "UTC+12 · Auckland" },
+  { value: "Australia/Sydney", label: "UTC+10 · Sydney" },
+  { value: "Asia/Seoul", label: "UTC+9 · Seoul" },
+  { value: "Asia/Tokyo", label: "UTC+9 · Tokyo" },
+  { value: "Asia/Shanghai", label: "UTC+8 · Beijing" },
+  { value: "Asia/Taipei", label: "UTC+8 · Taipei" },
+  { value: "Asia/Kolkata", label: "UTC+5:30 · India" },
+  { value: "Europe/Moscow", label: "UTC+3 · Moscow" },
+  { value: "Europe/Berlin", label: "UTC+1 · Berlin" },
+  { value: "Europe/Paris", label: "UTC+1 · Paris" },
+  { value: "Europe/Madrid", label: "UTC+1 · Madrid" },
+  { value: "Europe/London", label: "UTC+0 · London" },
+  { value: "America/Sao_Paulo", label: "UTC-3 · São Paulo" },
+  { value: "America/New_York", label: "UTC-5 · New York" },
+  { value: "America/Los_Angeles", label: "UTC-8 · Los Angeles" }
+]
+
+/** 浏览器所在时区 */
+const detectedTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+
+/** 语言 → 默认时区与货币符号；英文无法确定地区时沿用浏览器时区 */
+const LANG_REGION: Record<string, { timeZone: string, currency: string }> = {
+  zhCn: { timeZone: "Asia/Shanghai", currency: "¥" },
+  zhTw: { timeZone: "Asia/Taipei", currency: "NT$" },
+  ja: { timeZone: "Asia/Tokyo", currency: "¥" },
+  ko: { timeZone: "Asia/Seoul", currency: "₩" },
+  fr: { timeZone: "Europe/Paris", currency: "€" },
+  es: { timeZone: "Europe/Madrid", currency: "€" },
+  pt: { timeZone: "America/Sao_Paulo", currency: "R$" },
+  ru: { timeZone: "Europe/Moscow", currency: "₽" },
+  en: { timeZone: detectedTimeZone, currency: "$" }
+}
+
+/** 时区按语言分别记忆：切换语言后自动回到该语言的默认地区，手动调整仍会保留 */
+const timeZone = useMemory(`pricetrend-timezone-${locale.value}`, LANG_REGION[locale.value]?.timeZone ?? detectedTimeZone)
+
+const timeZoneOptions = computed(() => {
+  const list = [...TIME_ZONES]
+  if (!list.some(item => item.value === detectedTimeZone)) {
+    list.unshift({ value: detectedTimeZone, label: detectedTimeZone })
+  }
+  return list
+})
+
+/** 货币符号跟随界面语言 */
+const currency = computed(() => LANG_REGION[locale.value]?.currency ?? "$")
 
 /** 把 /items/advanced_beacon 转成可读名称，用于游戏数据尚未收录的新物品 */
 function prettyHrid(hrid: string) {
@@ -106,7 +156,7 @@ onMounted(() => {
 })
 
 function formatMoney(value?: number) {
-  return value === undefined ? "—" : `¥${formatPrice(value)}`
+  return value === undefined ? "—" : `${currency.value}${formatPrice(value)}`
 }
 
 function formatPrice(value: number) {
@@ -154,6 +204,12 @@ function formatChange(value?: number) {
             </el-radio-button>
           </el-radio-group>
         </div>
+        <div class="field">
+          <span class="label">{{ t("时区") }}</span>
+          <el-select v-model="timeZone" class="zone-select">
+            <el-option v-for="item in timeZoneOptions" :key="item.value" :label="item.label" :value="item.value" />
+          </el-select>
+        </div>
       </div>
 
       <div v-loading="loading" class="chart-area">
@@ -170,6 +226,8 @@ function formatChange(value?: number) {
           :points="chartPoints"
           :ask-label="t('左价')"
           :bid-label="t('右价')"
+          :time-zone="timeZone"
+          :currency="currency"
         />
         <el-empty v-else-if="!loading" :description="t('暂无该物品的历史数据')" />
       </div>
@@ -229,6 +287,10 @@ function formatChange(value?: number) {
   width: 96px;
 }
 
+.zone-select {
+  width: 180px;
+}
+
 .chart-area {
   min-height: 380px;
 }
@@ -265,5 +327,42 @@ function formatChange(value?: number) {
   font-size: 12px;
   max-width: 420px;
   line-height: 1.7;
+}
+
+@media (max-width: 576px) {
+  .pricetrend-page {
+    padding: 8px;
+  }
+
+  .toolbar {
+    gap: 10px;
+
+    .field {
+      flex: 1 1 100%;
+    }
+  }
+
+  .item-select {
+    flex: 1;
+    width: auto;
+  }
+
+  .level-select {
+    width: 120px;
+  }
+
+  .zone-select {
+    flex: 1;
+    width: auto;
+  }
+
+  .chart-area {
+    min-height: 300px;
+  }
+
+  .summary {
+    gap: 10px;
+    font-size: 12px;
+  }
 }
 </style>

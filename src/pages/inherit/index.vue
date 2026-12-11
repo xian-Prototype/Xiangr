@@ -121,9 +121,6 @@ const onPriceStatusChange = usePriceStatus("inherit-price-status")
       </div>
 
       <PriceStatusSelect @change="onPriceStatusChange" />
-      <div>
-        {{ t('继承爽！') }}
-      </div>
     </div>
     <el-row :gutter="20" class="row">
       <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="16">

@@ -113,10 +113,6 @@ const { t } = useI18n()
       <div>
         <ActionConfig :actions="['enhancing']" :equipments="['hands', 'neck', 'earrings', 'ring', 'pouch']" />
       </div>
-
-      <div>
-        {{ t('#强化纪念') }}
-      </div>
     </div>
     <el-row :gutter="20" class="row">
       <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="14">

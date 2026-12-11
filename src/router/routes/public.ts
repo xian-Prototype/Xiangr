@@ -49,7 +49,8 @@ export const publicRoutes: RouteRecordRaw[] = [
         meta: {
           title: t("首页"),
           svgIcon: "dashboard",
-          affix: true
+          affix: true,
+          sort: 10
         }
       }
     ]
@@ -66,7 +67,8 @@ export const publicRoutes: RouteRecordRaw[] = [
         meta: {
           title: t("强化计算"),
           elIcon: "MagicStick",
-          affix: true
+          affix: true,
+          sort: 50
         }
       }
     ]
@@ -83,7 +85,8 @@ export const publicRoutes: RouteRecordRaw[] = [
         meta: {
           title: t("强化分解"),
           affix: false,
-          svgIcon: "dashboard"
+          svgIcon: "dashboard",
+          sort: 60
         }
       }
     ]
@@ -99,7 +102,8 @@ export const publicRoutes: RouteRecordRaw[] = [
         name: "PriceTrend",
         meta: {
           title: t("价格走势"),
-          elIcon: "TrendCharts"
+          svgIcon: "pricetrend",
+          sort: 20
         }
       }
     ]

@@ -11,12 +11,19 @@ const props = defineProps<{
   points: ChartPoint[]
   askLabel: string
   bidLabel: string
+  timeZone: string
+  currency: string
 }>()
 
 const ASK_COLOR = "#409eff"
 const BID_COLOR = "#e6a23c"
 const HEIGHT = 340
 const PADDING = { top: 16, right: 16, bottom: 26, left: 60 }
+
+const { t, locale } = useI18n()
+
+/** 英文环境使用半角冒号，中文环境使用全角冒号 */
+const labelSeparator = computed(() => locale.value === "en" ? ": " : "：")
 
 const wrapRef = ref<HTMLDivElement>()
 const width = ref(880)
@@ -103,15 +110,34 @@ const yTicks = computed(() => {
 
 const spanHours = computed(() => (timeRange.value.end - timeRange.value.start) / 3600)
 
-function formatTick(t: number) {
-  const date = new Date(t * 1000)
-  const month = `${date.getMonth() + 1}`.padStart(2, "0")
-  const day = `${date.getDate()}`.padStart(2, "0")
+/** 按所选时区拆分年月日时分 */
+function timePartsOf(time: number) {
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: props.timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  })
+  const parts = formatter.formatToParts(new Date(time * 1000))
+  const pick = (type: Intl.DateTimeFormatPartTypes) => parts.find(part => part.type === type)?.value ?? ""
+  return {
+    year: pick("year"),
+    month: pick("month"),
+    day: pick("day"),
+    hour: pick("hour"),
+    minute: pick("minute")
+  }
+}
+
+function formatTick(time: number) {
+  const { month, day, hour } = timePartsOf(time)
   if (spanHours.value > 48) {
     return `${month}-${day}`
   }
-  const hour = `${date.getHours()}`.padStart(2, "0")
-  return `${month}-${day} ${hour}时`
+  return `${month}-${day} ${hour}${t("时")}`
 }
 
 const xTicks = computed(() => {
@@ -122,9 +148,12 @@ const xTicks = computed(() => {
   })
 })
 
-function handleMove(event: MouseEvent) {
-  const rect = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
-  const x = event.clientX - rect.left
+/** 根据指针横坐标找到最近的数据点，鼠标与手指滑动共用 */
+function updateActiveByClientX(clientX: number, element: SVGSVGElement) {
+  const rect = element.getBoundingClientRect()
+  // svg 会按容器宽度等比缩放，需要换算回内部坐标
+  const ratio = rect.width > 0 ? width.value / rect.width : 1
+  const x = (clientX - rect.left) * ratio
   let nearest = -1
   let distance = Number.POSITIVE_INFINITY
   validPoints.value.forEach((point, index) => {
@@ -137,21 +166,64 @@ function handleMove(event: MouseEvent) {
   activeIndex.value = nearest
 }
 
+function handlePointerMove(event: PointerEvent) {
+  updateActiveByClientX(event.clientX, event.currentTarget as SVGSVGElement)
+}
+
+function handlePointerDown(event: PointerEvent) {
+  updateActiveByClientX(event.clientX, event.currentTarget as SVGSVGElement)
+}
+
+/** 手指抬起后保留提示框，方便查看；鼠标移出才清除 */
+function handlePointerLeave(event: PointerEvent) {
+  if (event.pointerType === "mouse") {
+    activeIndex.value = -1
+  }
+}
+
 const activePoint = computed(() => validPoints.value[activeIndex.value])
 
+const TOOLTIP_HEIGHT = 76
+const TOOLTIP_WIDTH = 150
+const TOOLTIP_GAP = 12
+
+/**
+ * 提示框贴在竖线侧面而不是压在竖线上：
+ * 纵向比较当前点上下留白，横向优先放右侧，右侧空间不足时翻到左侧。
+ */
 const tooltipStyle = computed(() => {
-  if (!activePoint.value) {
+  const point = activePoint.value
+  if (!point) {
     return {}
   }
-  const x = scaleX(activePoint.value.t)
+  const x = scaleX(point.t)
+  const plotTop = PADDING.top
+  const plotBottom = HEIGHT - PADDING.bottom
+  const plotRight = width.value - PADDING.right
+  const ys = [point.ask, point.bid].filter(value => value > 0).map(value => scaleY(value))
+  const topLineY = ys.length ? Math.min(...ys) : plotTop
+  const bottomLineY = ys.length ? Math.max(...ys) : plotBottom
+  const spaceAbove = topLineY - plotTop
+  const spaceBelow = plotBottom - bottomLineY
+  const top = spaceAbove >= spaceBelow
+    ? plotTop
+    : Math.max(plotTop, plotBottom - TOOLTIP_HEIGHT)
+  // 优先放右侧，右侧放不下再看左侧，两侧都放不下时选空间更大的一侧
+  const fitsRight = x + TOOLTIP_GAP + TOOLTIP_WIDTH <= plotRight
+  const fitsLeft = x - TOOLTIP_GAP - TOOLTIP_WIDTH >= PADDING.left
+  const placeLeft = fitsRight ? false : (fitsLeft || (x - PADDING.left) > (plotRight - x))
+  const rawLeft = placeLeft ? x - TOOLTIP_GAP : x + TOOLTIP_GAP
+  const left = Math.min(Math.max(rawLeft, PADDING.left), plotRight)
   return {
-    left: `${Math.min(Math.max(x, 80), width.value - 80)}px`,
-    top: `${PADDING.top}px`
+    left: `${left}px`,
+    top: `${top}px`,
+    transform: `translateX(${placeLeft ? -100 : 0}%)`
   }
 })
 
-function formatFullTime(t: number) {
-  return new Date(t * 1000).toLocaleString()
+function formatFullTime(time: number) {
+  const { year, month, day, hour, minute } = timePartsOf(time)
+  return `${year}-${month}-${day} ${hour}:${minute}`
 }
 </script>
 
@@ -161,8 +233,9 @@ function formatFullTime(t: number) {
       :width="width"
       :height="HEIGHT"
       class="chart"
-      @mousemove="handleMove"
-      @mouseleave="activeIndex = -1"
+      @pointerdown="handlePointerDown"
+      @pointermove="handlePointerMove"
+      @pointerleave="handlePointerLeave"
     >
       <!-- 横向网格与价格刻度 -->
       <g v-for="tick in yTicks" :key="`y-${tick.value}`">
@@ -218,12 +291,12 @@ function formatFullTime(t: number) {
         {{ formatFullTime(activePoint.t) }}
       </div>
       <div class="row">
-        <span class="dot" :style="{ background: ASK_COLOR }" />{{ askLabel }}：
-        {{ activePoint.ask > 0 ? `¥${Format.price(activePoint.ask)}` : "—" }}
+        <span class="dot" :style="{ background: ASK_COLOR }" />{{ askLabel }}{{ labelSeparator }}
+        {{ activePoint.ask > 0 ? `${currency}${Format.price(activePoint.ask)}` : "—" }}
       </div>
       <div class="row">
-        <span class="dot" :style="{ background: BID_COLOR }" />{{ bidLabel }}：
-        {{ activePoint.bid > 0 ? `¥${Format.price(activePoint.bid)}` : "—" }}
+        <span class="dot" :style="{ background: BID_COLOR }" />{{ bidLabel }}{{ labelSeparator }}
+        {{ activePoint.bid > 0 ? `${currency}${Format.price(activePoint.bid)}` : "—" }}
       </div>
     </div>
 
@@ -243,6 +316,8 @@ function formatFullTime(t: number) {
 .chart {
   display: block;
   width: 100%;
+  // 手指横向滑动查看价格，纵向滑动仍可滚动页面
+  touch-action: pan-y;
 }
 
 .grid {
@@ -271,7 +346,6 @@ function formatFullTime(t: number) {
 
 .tooltip {
   position: absolute;
-  transform: translateX(-50%);
   padding: 6px 10px;
   border-radius: 4px;
   border: 1px solid var(--el-border-color);
@@ -282,6 +356,12 @@ function formatFullTime(t: number) {
   pointer-events: none;
   white-space: nowrap;
   z-index: 2;
+  // 上下翻转带轻微回弹，左右跟进与侧边翻转用缓出，避免生硬瞬移
+  transition:
+    top 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+    left 0.1s cubic-bezier(0.25, 0.8, 0.4, 1),
+    transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: left, top, transform;
 
   .time {
     color: var(--el-text-color-secondary);

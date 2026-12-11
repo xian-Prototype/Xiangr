@@ -127,9 +127,6 @@ const onPriceStatusChange = usePriceStatus("junglerit-price-status")
       </div>
 
       <PriceStatusSelect @change="onPriceStatusChange" />
-      <div>
-        {{ t('打野爽！') }}
-      </div>
     </div>
     <el-row :gutter="20" class="row">
       <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">

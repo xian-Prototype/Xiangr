@@ -9,6 +9,10 @@ type ElementPlusIconsName = keyof typeof ElementPlusIconsVue
 declare module "vue-router" {
   interface RouteMeta {
     /**
+     * @description 菜单位置排序，数值越小越靠前
+     */
+    sort?: number
+    /**
      * @description 设置该路由在侧边栏和面包屑中展示的名字
      */
     title?: string

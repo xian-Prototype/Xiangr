@@ -2,7 +2,14 @@
 import { useGreyAndColorWeakness } from "@@/composables/useGreyAndColorWeakness"
 import { useTheme } from "@@/composables/useTheme"
 import en from "element-plus/es/locale/lang/en"
+import es from "element-plus/es/locale/lang/es"
+import fr from "element-plus/es/locale/lang/fr"
+import ja from "element-plus/es/locale/lang/ja"
+import ko from "element-plus/es/locale/lang/ko"
+import pt from "element-plus/es/locale/lang/pt"
+import ru from "element-plus/es/locale/lang/ru"
 import zhCn from "element-plus/es/locale/lang/zh-cn"
+import zhTw from "element-plus/es/locale/lang/zh-tw"
 
 const { initTheme } = useTheme()
 const { initGreyAndColorWeakness } = useGreyAndColorWeakness()
@@ -18,6 +25,20 @@ const elLocale = computed(() => {
       return en
     case "zhCn":
       return zhCn
+    case "zhTw":
+      return zhTw
+    case "ja":
+      return ja
+    case "ko":
+      return ko
+    case "fr":
+      return fr
+    case "es":
+      return es
+    case "pt":
+      return pt
+    case "ru":
+      return ru
     default:
       return en
   }

@@ -5,11 +5,23 @@ export type MessageSchema = typeof lang
 export type Lang = keyof MessageSchema
 
 const storageKey = "lang-storage-key"
-const defaultLang: Lang = "zhCn"
+const defaultLang: Lang = "en"
+
+/** 根据浏览器/系统语言推断默认语言：中文与官方支持的其它语言按语言代码匹配，剩余回退英文 */
+function detectLang(): Lang {
+  const code = (navigator.languages?.[0] || navigator.language || "").toLowerCase()
+  if (code.startsWith("zh")) {
+    // zh-TW / zh-HK / zh-MO / zh-Hant 视为繁体，其余中文（zh-CN / zh-SG / zh-Hans）视为简体
+    const isTraditional = /-(tw|hk|mo)\b/.test(code) || code.includes("hant")
+    return isTraditional ? "zhTw" : "zhCn"
+  }
+  const matched = ["ja", "ko", "fr", "es", "pt", "ru"].find(item => code.startsWith(item))
+  return (matched as Lang) || defaultLang
+}
 
 export function getLang(): Lang {
-  // 目前仅维护简体中文，忽略浏览器中残留的历史语言设置
-  return defaultLang
+  const saved = localStorage.getItem(storageKey) as Lang | null
+  return saved && saved in lang ? saved : detectLang()
 }
 
 export function setLang(value: string) {
