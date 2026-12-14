@@ -43,6 +43,10 @@ jobs:
         if: steps.switch.outputs.ready == 'true'
         run: node "$RUNNER_TEMP/history-scripts/build-items.mjs"
 
+      - name: Build value series
+        if: steps.switch.outputs.ready == 'true'
+        run: node "$RUNNER_TEMP/history-scripts/build-values.mjs"
+
       - name: Commit and push
         if: steps.switch.outputs.ready == 'true'
         run: |
