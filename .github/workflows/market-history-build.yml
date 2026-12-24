@@ -1,6 +1,7 @@
 name: Market History Build
 
-# 每天北京时间 00:20 把过去 30 天的小时快照聚合成按物品的序列
+# 每天北京时间 00:20 把小时快照整理成按物品、按窗口预先拆分好的文件
+# history/items/<slug>.json（日线全集，永久累积）、items/7d、items/30d（小时粒度）
 on:
   schedule:
     - cron: "20 16 * * *"
